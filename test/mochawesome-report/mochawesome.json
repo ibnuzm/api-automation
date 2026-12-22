@@ -1,0 +1,162 @@
+{
+  "stats": {
+    "suites": 1,
+    "tests": 2,
+    "passes": 1,
+    "pending": 0,
+    "failures": 1,
+    "start": "2026-12-22T14:16:04.877Z",
+    "end": "2026-12-22T14:16:08.597Z",
+    "duration": 3720,
+    "testsRegistered": 2,
+    "passPercent": 50,
+    "pendingPercent": 0,
+    "other": 0,
+    "hasOther": false,
+    "skipped": 0,
+    "hasSkipped": false
+  },
+  "results": [
+    {
+      "uuid": "c4613d69-ec8b-4e38-b7a7-0a3ec8976f14",
+      "title": "",
+      "fullFile": "C:\\Users\\advan\\Documents\\bootcamp\\batch19\\test\\test\\google.js",
+      "file": "\\test\\google.js",
+      "beforeHooks": [],
+      "afterHooks": [],
+      "tests": [],
+      "suites": [
+        {
+          "uuid": "fb732dc3-3221-4f85-bc08-cd2936bc30e2",
+          "title": "Automation Belajar Bareng",
+          "fullFile": "C:\\Users\\advan\\Documents\\bootcamp\\batch19\\test\\test\\google.js",
+          "file": "\\test\\google.js",
+          "beforeHooks": [
+            {
+              "title": "\"before all\" hook in \"Automation Belajar Bareng\"",
+              "fullTitle": "Automation Belajar Bareng \"before all\" hook in \"Automation Belajar Bareng\"",
+              "timedOut": false,
+              "duration": 698,
+              "state": null,
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "driver = await new Builder().forBrowser(\"chrome\").build();",
+              "err": {},
+              "uuid": "318737af-5e33-4a29-a952-896119630adb",
+              "parentUUID": "fb732dc3-3221-4f85-bc08-cd2936bc30e2",
+              "isHook": true,
+              "skipped": false
+            }
+          ],
+          "afterHooks": [
+            {
+              "title": "\"after all\" hook in \"Automation Belajar Bareng\"",
+              "fullTitle": "Automation Belajar Bareng \"after all\" hook in \"Automation Belajar Bareng\"",
+              "timedOut": false,
+              "duration": 115,
+              "state": null,
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "if (driver) {\n    await driver.quit();\n}",
+              "err": {},
+              "uuid": "c4133069-8252-4283-ae37-02cc41cc3e20",
+              "parentUUID": "fb732dc3-3221-4f85-bc08-cd2936bc30e2",
+              "isHook": true,
+              "skipped": false
+            }
+          ],
+          "tests": [
+            {
+              "title": "Login berhasil",
+              "fullTitle": "Automation Belajar Bareng Login berhasil",
+              "timedOut": false,
+              "duration": 1673,
+              "state": "passed",
+              "speed": "slow",
+              "pass": true,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "await driver.get(baseUrl);\nawait driver.findElement(By.id(\"username\")).sendKeys(\"belajarbareng\");\nawait driver.findElement(By.id(\"password\")).sendKeys(\"belajarbareng\");\nawait driver.findElement(By.id(\"sign-in-submit\")).click();\nawait driver.wait(until.urlContains(\"/users\"), 10000);\nassert.ok((await driver.getCurrentUrl()).endsWith(\"/users\"));\nassert.ok(await driver.findElement(By.id(\"list-users-title\")).isDisplayed());",
+              "err": {},
+              "uuid": "239e7b75-ad08-429e-8205-a47556e98cc2",
+              "parentUUID": "fb732dc3-3221-4f85-bc08-cd2936bc30e2",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "Add user berhasil",
+              "fullTitle": "Automation Belajar Bareng Add user berhasil",
+              "timedOut": false,
+              "duration": 1224,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "await driver.findElement(By.id(\"add-user-button\")).click();\nawait driver.wait(until.urlContains(\"/add\"), 10000);\nawait driver.findElement(By.id(\"add-username\")).sendKeys(username);\nawait driver.findElement(By.id(\"add-user-age\")).sendKeys(\"25\");\nawait driver.findElement(By.id(\"submit-new-user\")).click();\nconst toast = await driver.wait(\n    until.elementLocated(By.css(\"[role='alert']\")),\n    10000\n);\nassert.ok(await toast.isDisplayed());\nassert.match(await toast.getText(), /successfully added/i);\nawait driver.findElement(By.id(\"add-user-list-button\")).click();\nawait driver.wait(until.urlContains(\"/users\"), 10000);\nawait driver.wait(async function () {\n    const userElements = await driver.findElements(By.css(\".user-item h3\"));\n    const userNames = await Promise.all(\n        userElements.map((element) => element.getText())\n    );\n    return userNames.includes(username);\n}, 10000);\nassert.ok(true, `User \"${username}\" berhasil ditambahkan`);",
+              "err": {
+                "message": "AssertionError: The expression evaluated to a falsy value:\n\n  assert.ok(await toast.isDisplayed())\n",
+                "estack": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(await toast.isDisplayed())\n\n    at Context.<anonymous> (test\\google.js:50:16)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+                "diff": "- false\n+ true\n"
+              },
+              "uuid": "c274d014-a459-4b04-ac94-6c93ad1a1a81",
+              "parentUUID": "fb732dc3-3221-4f85-bc08-cd2936bc30e2",
+              "isHook": false,
+              "skipped": false
+            }
+          ],
+          "suites": [],
+          "passes": [
+            "239e7b75-ad08-429e-8205-a47556e98cc2"
+          ],
+          "failures": [
+            "c274d014-a459-4b04-ac94-6c93ad1a1a81"
+          ],
+          "pending": [],
+          "skipped": [],
+          "duration": 2897,
+          "root": false,
+          "rootEmpty": false,
+          "_timeout": 30000
+        }
+      ],
+      "passes": [],
+      "failures": [],
+      "pending": [],
+      "skipped": [],
+      "duration": 0,
+      "root": true,
+      "rootEmpty": true,
+      "_timeout": 30000
+    }
+  ],
+  "meta": {
+    "mocha": {
+      "version": "11.8.0"
+    },
+    "mochawesome": {
+      "options": {
+        "quiet": false,
+        "reportFilename": "mochawesome",
+        "saveHtml": true,
+        "saveJson": true,
+        "consoleReporter": "spec",
+        "useInlineDiffs": false,
+        "code": true
+      },
+      "version": "8.1.1"
+    },
+    "marge": {
+      "options": null,
+      "version": "6.3.2"
+    }
+  }
+}
