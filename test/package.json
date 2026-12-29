@@ -7,13 +7,10 @@
   "main": "index.js",
 
   "scripts": {
-
-    "test": "mocha test/google.js --timeout 30000",
-
-    "report-mochawesome": "mocha test/google.js --timeout 30000 --reporter mochawesome",
-
-    "report-simple-html": "mocha test/google.js --timeout 30000 --reporter mocha-simple-html-reporter --reporter-options output=report/report.html"
-
+    "test": "mocha test/login.js --timeout 60000",
+    "visual:update": "node scripts/update-visual-baselines.js",
+    "report-mochawesome": "mocha test/login.js --timeout 60000 --reporter mochawesome",
+    "report-simple-html": "mocha test/login.js --timeout 60000 --reporter mocha-simple-html-reporter --reporter-options output=report/report.html"
   },
 
   "keywords": [],
@@ -31,14 +28,11 @@
   },
 
   "devDependencies": {
-
     "mocha": "^11.8.0",
-
     "mocha-simple-html-reporter": "^2.0.0",
-
-    "mochawesome": "^8.1.1"
-
+    "mochawesome": "^8.1.1",
+    "pixelmatch": "^5.3.0",
+    "pngjs": "^7.0.0"
   }
-
 }
 

@@ -1,90 +1,98 @@
-const assert = require("assert");
-const { Builder, until } = require("selenium-webdriver");
+const assert = require("node:assert/strict");
+const { Builder } = require("selenium-webdriver");
 const chrome = require("selenium-webdriver/chrome");
+const LoginPage = require("../pages/LoginPage");
+const InventoryPage = require("../pages/InventoryPage");
+const { compareScreenshot } = require("../support/visualRegression");
 
-const options = new chrome.Options();
-options.addArguments("--headless");
+const credentials = {
+    valid: { username: "standard_user", password: "secret_sauce" },
+    invalidUsername: { username: "invalid_user", password: "secret_sauce" },
+    wrongPassword: { username: "standard_user", password: "wrong_password" },
+    lockedUser: { username: "locked_out_user", password: "secret_sauce" },
+};
 
-const BASE_URL = "https://belajar-bareng.onrender.com/";
-
-describe("Login Automation", function () {
+describe("SauceDemo login", function () {
     this.timeout(60000);
 
     let driver;
+    let loginPage;
 
-    before(async function () {
+    beforeEach(async function () {
+        const options = new chrome.Options()
+            .addArguments("--headless=new")
+            .addArguments("--disable-gpu")
+            .addArguments("--remote-debugging-port=0")
+            .addArguments("--window-size=1365,900");
+
         driver = await new Builder()
             .forBrowser("chrome")
             .setChromeOptions(options)
             .build();
-    });
-
-    beforeEach(async function () {
-        await driver.get(BASE_URL);
-        await driver.wait(
-            until.elementLocated({ id: "username" }),
-            10000
-        );
+        await driver.manage().window().setRect({ width: 1365, height: 900 });
+        loginPage = new LoginPage(driver);
+        await loginPage.open();
     });
 
     afterEach(async function () {
-        await driver.manage().deleteAllCookies();
-        await driver.executeScript(
-            "window.localStorage.clear(); window.sessionStorage.clear();"
-        );
-    });
-
-    after(async function () {
         if (driver) {
             await driver.quit();
+            driver = null;
         }
     });
 
-    async function submitLogin(usernameValue, passwordValue) {
-        const username = await driver.findElement({ id: "username" });
-        const password = await driver.findElement({ id: "password" });
-        const loginButton = await driver.findElement({ id: "sign-in-submit" });
+    it("login berhasil dengan kredensial valid", async function () {
+        await loginPage.login(
+            credentials.valid.username,
+            credentials.valid.password
+        );
 
-        await username.clear();
-        await password.clear();
-        await username.sendKeys(usernameValue);
-        await password.sendKeys(passwordValue);
-        await loginButton.click();
-    }
-
-    async function assertStillOnLoginPage() {
-        await driver.sleep(1000);
-        assert.strictEqual(await driver.getCurrentUrl(), BASE_URL);
-    }
-
-    it("login dengan email dan password valid", async function () {
-        await submitLogin("belajarbareng", "belajarbareng");
-        await driver.wait(until.urlContains("/users"), 10000);
-
-        assert.ok((await driver.getCurrentUrl()).endsWith("/users"));
+        const inventoryPage = new InventoryPage(driver);
+        await inventoryPage.waitUntilLoaded();
+        assert.strictEqual(await inventoryPage.getTitle(), "Products");
+        assert.match(await driver.getCurrentUrl(), /\/inventory\.html$/);
+        await compareScreenshot(driver, "login-success", inventoryPage.visualTarget);
     });
 
-    it("login dengan email salah", async function () {
-        await submitLogin("email_salah", "belajarbareng");
+    it("menolak username yang tidak valid", async function () {
+        await loginPage.login(
+            credentials.invalidUsername.username,
+            credentials.invalidUsername.password
+        );
 
-        await assertStillOnLoginPage();
+        assert.strictEqual(
+            await loginPage.getErrorMessage(),
+            "Epic sadface: Username and password do not match any user in this service"
+        );
+        assert.equal(await loginPage.isVisible(), true);
+        await compareScreenshot(driver, "invalid-username", loginPage.visualTarget);
     });
 
-    it("login dengan password salah", async function () {
-        await submitLogin("belajarbareng", "password_salah");
+    it("menolak password yang salah", async function () {
+        await loginPage.login(
+            credentials.wrongPassword.username,
+            credentials.wrongPassword.password
+        );
 
-        await assertStillOnLoginPage();
+        assert.strictEqual(
+            await loginPage.getErrorMessage(),
+            "Epic sadface: Username and password do not match any user in this service"
+        );
+        assert.equal(await loginPage.isVisible(), true);
+        await compareScreenshot(driver, "wrong-password", loginPage.visualTarget);
     });
 
-    it("login tanpa mengisi email", async function () {
-        await submitLogin("", "belajarbareng");
+    it("menolak locked_out_user", async function () {
+        await loginPage.login(
+            credentials.lockedUser.username,
+            credentials.lockedUser.password
+        );
 
-        await assertStillOnLoginPage();
-    });
-
-    it("login tanpa mengisi password", async function () {
-        await submitLogin("belajarbareng", "");
-
-        await assertStillOnLoginPage();
+        assert.strictEqual(
+            await loginPage.getErrorMessage(),
+            "Epic sadface: Sorry, this user has been locked out."
+        );
+        assert.equal(await loginPage.isVisible(), true);
+        await compareScreenshot(driver, "locked-out-user", loginPage.visualTarget);
     });
 });
